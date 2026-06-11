@@ -45,6 +45,14 @@ public class InventarioProducto {
         throw new Exception("No existe ese producto");
 
     }
+    public Producto buscarID(int id) throws Exception{
+        for(Producto p : inventario){
+            if(p.getId() == id )
+                return p;
+        }
+        throw new Exception("No existe ese producto");
+
+    }
     public void editarProducto(int id, String nombre, String categoria, int cantidad, float precio){
         for(Producto p: inventario){
             if(p.getId() == id){

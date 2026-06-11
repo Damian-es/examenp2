@@ -1,6 +1,8 @@
 package examenp2;
 
 import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,6 +40,73 @@ public class Ventana {
        SpinnerNumberModel spm = new SpinnerNumberModel(10,1,1000,1);
        spinnerI.setModel(spm);
        spinnerM.setModel(spm);
+        agregarButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try{
+                    int id = Integer.parseInt(spinnerI.getValue().toString());
+                    int cantidad = Integer.parseInt(txtCantidad.getText());
+                    String nombre = txtNombre.getText();
+                    String categoria = cmbCategoria.getSelectedItem().toString();
+                    float precio = Float.parseFloat(txtPrecio.getText());
+                    productos.adicionarProducto(id, nombre, categoria, cantidad, precio);
+                }catch(Exception ex){
+                    JOptionPane.showMessageDialog(null, ex.getMessage());
+                }
+            }
+        });
+        buscarButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Producto p = null;
+                try {
+                    p = productos.buscarID(Integer.parseInt(spinnerI.getValue().toString()));
+                    if (p != null) {
+                        spinnerM.setEnabled(false);
+                        txtNombreM.setText(p.getNombre());
+                        txtCantidadM.setText(String.valueOf(p.getCantidad()));
+                        cmbCategoriaM.setSelectedItem(p.getCategoria());
+                        txtPrecioM.setText(""+p.getPrecio());
+                    }
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(null, ex.getMessage());
+                }
+            }
+        });
+        modificarButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int id = Integer.parseInt(spinnerM.getValue().toString());
+                int cantidad = Integer.parseInt(txtCantidadM.getText());
+                String nombre = txtNombreM.getText();
+                String categoria = cmbCategoriaM.getSelectedItem().toString();
+                float precio = Float.parseFloat(txtPrecioM.getText());
+
+                productos.editarProducto(id, nombre, categoria, cantidad, precio);
+                spinnerM.setEnabled(true);
+            }
+        });
+
+
+        ordenarButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String categoria = cmbCategoriaO.getSelectedItem().toString();
+                List<Producto> lista = productos.buscarCategoria(categoria);
+                llenarJList2((ArrayList<Producto>) lista);
+            }
+        });
+        buscarButton1.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    Producto p = productos.buscarNombre(txtNombreB.getText());
+                    textArea1.setText(p.toString());
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(null, ex.getMessage());
+                }
+            }
+        });
 
 
     }
@@ -55,5 +124,13 @@ public class Ventana {
             dlm.addElement(p);
         }
         list2.setModel(dlm);
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Ventana");
+        frame.setContentPane(new Ventana().Ventana);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.pack();
+        frame.setVisible(true);
     }
 }
